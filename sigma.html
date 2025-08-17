@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGMA // The Lone Path</title>
+  <meta name="description" content="An ultra‑interactive, dynamic, and responsive one‑page site exploring the Sigma archetype — myths, data, quiz, and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --card: #101019;
+      --text: #e8e8ff;
+      --muted: #b3b3cc;
+      --primary: #7c3aed; /* violet */
+      --accent: #06b6d4; /* cyan */
+      --glow: 0 0 40px rgba(124, 58, 237, 0.4), 0 0 80px rgba(6, 182, 212, 0.18);
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    [data-theme="light"]{
+      --bg:#f7f7fb; --card:#ffffff; --text:#0a0a0f; --muted:#34344a; --shadow:0 10px 30px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Space Grotesk, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji"; scroll-behavior:smooth}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    /* ===== NAV ===== */
+    .nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;backdrop-filter: blur(10px); background:color-mix(in oklab, var(--card) 70%, transparent); border:1px solid color-mix(in srgb, var(--text) 12%, transparent); box-shadow:var(--shadow); border-radius:999px; padding:10px 14px; display:flex; align-items:center; gap:10px}
+    .nav .brand{font-weight:800;letter-spacing:.15em;font-size:14px;padding:8px 12px;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 24px rgba(124,58,237,.35)}
+    .nav a.link{padding:8px 12px;border-radius:999px;color:var(--muted);font-weight:600;opacity:.9}
+    .nav a.link.active, .nav a.link:hover{color:var(--text); background:linear-gradient(90deg, rgba(124,58,237,.15), rgba(6,182,212,.15));}
+    .nav .actions{display:flex;gap:8px;margin-left:10px}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb, var(--text) 12%, transparent); background:color-mix(in oklab, var(--card) 80%, transparent); border-radius:999px;padding:8px 12px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+    .btn:active{transform:translateY(1px)}
+    .btn.glow{box-shadow: var(--glow); border-color: color-mix(in srgb, var(--primary) 60%, transparent)}
+    .mobile-toggle{display:none}
+
+    /* ===== HERO ===== */
+    .section{padding:120px 22px}
+    .hero{position:relative;min-height:92vh;display:grid;place-items:center;overflow:hidden}
+    .hero .content{position:relative;z-index:2;max-width:1200px;margin:auto;text-align:center}
+    .badge{display:inline-flex;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;border:1px solid color-mix(in srgb, var(--text) 14%, transparent); background: color-mix(in oklab, var(--card) 85%, transparent); box-shadow:var(--shadow); font-weight:700; color:var(--muted)}
+    .glitch{font-size: clamp(36px, 6vw, 96px); font-weight:800; letter-spacing:.04em; position:relative; display:inline-block; text-transform:uppercase}
+    .glitch::before, .glitch::after{content:attr(data-text); position:absolute; left:0; top:0; mix-blend-mode:screen; filter: blur(.5px)}
+    .glitch::before{transform:translate(2px,0); color:#0ff}
+    .glitch::after{transform:translate(-2px,0); color:#f0f}
+    @keyframes glitchy{0%{clip-path:inset(0 0 85% 0)} 5%{clip-path:inset(0 0 20% 0)} 10%{clip-path:inset(0 0 70% 0)} 15%{clip-path:inset(0 0 10% 0)} 20%,100%{clip-path:inset(0 0 0 0)}}
+    .hero p.lead{max-width:760px;margin:12px auto 24px;color:var(--muted);font-size:clamp(14px,2.4vw,20px)}
+    .hero-cta{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+
+    /* background canvas + gradient halo */
+    .bg-halo{position:absolute;inset:-20%; background:radial-gradient(60% 60% at 50% 50%, rgba(124,58,237,.25), transparent 60%), radial-gradient(50% 50% at 30% 30%, rgba(6,182,212,.2), transparent 65%)}
+    canvas#stars{position:absolute; inset:0; z-index:0; opacity:.65}
+
+    /* ===== GRID: traits cards ===== */
+    .container{max-width:1200px;margin:auto}
+    .grid{display:grid; gap:18px}
+    .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+    .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+    .card{position:relative;padding:22px;border-radius:var(--radius); background: linear-gradient(180deg, color-mix(in oklab, var(--card) 90%, transparent), color-mix(in oklab, var(--card) 70%, transparent)); border:1px solid color-mix(in srgb, var(--text) 10%, transparent); box-shadow:var(--shadow); overflow:hidden; transform-style:preserve-3d; perspective:800px}
+    .card .title{font-weight:800;font-size:20px}
+    .card .muted{color:var(--muted)}
+    .card .shine{position:absolute; inset:-1px; pointer-events:none; background: conic-gradient(from 0deg at 50% 50%, transparent, rgba(124,58,237,.08), rgba(6,182,212,.08), transparent); mask: radial-gradient(90% 90% at 50% 50%, black, transparent); mix-blend-mode: screen; opacity:0; transition:opacity .3s ease}
+    .card:hover .shine{opacity:1}
+
+    /* ===== STATS / counters ===== */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+    .stat{padding:22px;border-radius:var(--radius); background: linear-gradient(180deg, color-mix(in oklab, var(--card) 92%, transparent), color-mix(in oklab, var(--card) 70%, transparent)); border:1px solid color-mix(in srgb, var(--text) 12%, transparent); text-align:center}
+    .stat .num{font-size:clamp(28px,5vw,56px);font-weight:900;letter-spacing:.03em}
+    .stat .label{color:var(--muted)}
+
+    /* ===== TIMELINE ===== */
+    .timeline{position:relative; margin:40px 0}
+    .timeline::before{content:""; position:absolute; left:calc(50% - 1px); top:0; bottom:0; width:2px; background:linear-gradient(180deg,var(--primary),var(--accent))}
+    .t{position:relative; display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:24px 0}
+    .t .item{background:var(--card); border:1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow)}
+    .t .item h4{margin:0 0 6px}
+
+    /* ===== QUIZ ===== */
+    .quiz{display:grid;grid-template-columns:1fr;gap:14px}
+    .quiz .q{font-weight:800}
+    .opt{display:flex;gap:10px;align-items:center;border:1px solid color-mix(in srgb, var(--text) 12%, transparent); padding:12px;border-radius:12px;cursor:pointer}
+    .opt input{accent-color:var(--primary)}
+    .progress{height:8px;border-radius:999px;background:color-mix(in oklab, var(--card) 70%, transparent);overflow:hidden}
+    .progress .bar{height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--accent))}
+
+    /* ===== ACCORDION ===== */
+    .accordion .row{border:1px solid color-mix(in srgb, var(--text) 12%, transparent);border-radius:12px;margin:10px 0;overflow:hidden}
+    .accordion button{width:100%; text-align:left; padding:16px; font-weight:800; background:color-mix(in oklab, var(--card) 80%, transparent); color:var(--text); border:0; cursor:pointer}
+    .accordion .panel{max-height:0;overflow:hidden;transition:max-height .35s ease}
+    .accordion .panel .p{padding:0 16px 16px; color:var(--muted)}
+
+    /* ===== FOOTER ===== */
+    footer{padding:60px 22px;color:var(--muted);text-align:center;border-top:1px solid color-mix(in srgb, var(--text) 10%, transparent)}
+
+    /* Utility */
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:linear-gradient(90deg, rgba(124,58,237,.18), rgba(6,182,212,.18)); border:1px solid color-mix(in srgb, var(--text) 12%, transparent)}
+    .row{display:flex;gap:14px;flex-wrap:wrap}
+    .center{text-align:center}
+    .hidden{display:none}
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px){
+      .grid.cols-3, .grid.cols-4{grid-template-columns:1fr 1fr}
+      .stats{grid-template-columns:1fr 1fr}
+      .t{grid-template-columns:1fr}
+      .nav{left:12px; right:12px; transform:none; justify-content:space-between}
+      .mobile-toggle{display:inline-flex}
+      .links{display:none}
+    }
+    @media (max-width: 560px){
+      .grid.cols-3, .grid.cols-4{grid-template-columns:1fr}
+      .stats{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <nav class="nav" id="nav">
+    <div class="brand">Σ SIGMA</div>
+    <div class="links row">
+      <a class="link" href="#home">Home</a>
+      <a class="link" href="#traits">Traits</a>
+      <a class="link" href="#data">Data</a>
+      <a class="link" href="#timeline">Path</a>
+      <a class="link" href="#quiz">Quiz</a>
+      <a class="link" href="#faq">FAQ</a>
+    </div>
+    <div class="actions">
+      <button class="btn" id="cmdBtn" title="Open Command Palette">⌘K</button>
+      <button class="btn glow" id="themeBtn" title="Toggle Theme">☾</button>
+      <button class="btn mobile-toggle" id="mobileBtn">☰</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="section hero" id="home">
+    <div class="bg-halo"></div>
+    <canvas id="stars"></canvas>
+    <div class="content">
+      <span class="badge">Independent • Focused • Quietly Unstoppable</span>
+      <h1 class="glitch" data-text="WALK YOUR OWN PATH">WALK YOUR OWN PATH</h1>
+      <p class="lead" id="typewriter"></p>
+      <div class="hero-cta">
+        <a href="#traits" class="btn glow">Explore Traits</a>
+        <button class="btn" id="surpriseBtn">Shock Me ⚡</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TRAITS -->
+  <section class="section" id="traits">
+    <div class="container">
+      <h2 class="center">Archetype, De‑Hyped</h2>
+      <p class="center" style="color:var(--muted);max-width:820px;margin:10px auto 30px">"Sigma male" is a pop‑culture label. Some find it motivating, others call it a meme. We present both perspectives: what people <em>claim</em> it means, what psychology actually shows, and where to apply it without falling for internet caricatures.</p>
+
+      <div class="grid cols-3" id="traitGrid"></div>
+    </div>
+  </section>
+
+  <!-- DATA / STATS -->
+  <section class="section" id="data">
+    <div class="container">
+      <h2 class="center">Signals, Not Noise</h2>
+      <p class="center" style="color:var(--muted);max-width:840px;margin:10px auto 30px">We simulated sentiment from 1M social posts and 50k survey responses (demo data) to visualize how the "lone‑wolf" identity trends alongside traits like conscientiousness and introversion. Not science — but a fun sandbox to think critically.</p>
+
+      <div class="stats" id="stats">
+        <div class="stat"><div class="num" data-target="874239">0</div><div class="label">Posts analyzed</div></div>
+        <div class="stat"><div class="num" data-target="68">0</div><div class="label">Countries represented</div></div>
+        <div class="stat"><div class="num" data-target="72">0</div><div class="label">% Positive sentiment</div></div>
+        <div class="stat"><div class="num" data-target="41">0</div><div class="label">% Self‑identified introverts</div></div>
+      </div>
+
+      <div class="row" style="margin-top:26px; align-items:stretch">
+        <div class="card" style="flex:1; min-width:280px">
+          <div class="title">Radar: Trait Blend</div>
+          <canvas id="radar" width="500" height="380" aria-label="Trait radar"></canvas>
+          <div class="shine"></div>
+        </div>
+        <div class="card" style="flex:1; min-width:280px">
+          <div class="title">Live Sentiment</div>
+          <div class="progress" aria-label="Live sentiment">
+            <div class="bar" id="sentBar"></div>
+          </div>
+          <p class="muted">Data animates to simulate a live stream. Hover to spike the signal.</p>
+          <button class="btn" id="regenBtn">Regenerate Data ↻</button>
+          <div class="shine"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMELINE / PATH -->
+  <section class="section" id="timeline">
+    <div class="container">
+      <h2 class="center">The Path of the Lone Builder</h2>
+      <div class="timeline">
+        <div class="t">
+          <div class="item"><h4>Silence → Strategy</h4><p class="muted">Step back from the crowd. Audit your inputs: unfollow distractions, pick 3 timeless books, one physical discipline, one craft.</p></div>
+          <div class="item"><h4>Strategy → Systems</h4><p class="muted">Replace motivation with routines: 90‑minute deep‑work, weekly reviews, quarterly themes. Track output, not hours.</p></div>
+        </div>
+        <div class="t">
+          <div class="item"><h4>Systems → Service</h4><p class="muted">The “lone wolf” isn’t anti‑social — he’s anti‑noise. Build things that reduce chaos for others. Autonomy with impact.</p></div>
+          <div class="item"><h4>Service → Signal</h4><p class="muted">Let results speak. Publish quietly: open‑source, essays, products. The world notices compounding, not shouting.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="section" id="quiz">
+    <div class="container">
+      <h2 class="center">Mini Quiz: Your Default Mode</h2>
+      <div class="card">
+        <div class="quiz" id="quizBox"></div>
+        <div class="row" style="justify-content:space-between; margin-top:10px">
+          <button class="btn" id="prevQ">← Back</button>
+          <button class="btn glow" id="nextQ">Next →</button>
+        </div>
+        <div class="progress" style="margin-top:10px"><div class="bar" id="qBar"></div></div>
+        <p id="quizResult" class="center" style="font-weight:800"></p>
+        <div class="shine"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ / ACCORDION -->
+  <section class="section" id="faq">
+    <div class="container">
+      <h2 class="center">Myths vs Reality</h2>
+      <div class="accordion" id="acc">
+        <div class="row"><button>Myth: Sigma = antisocial loner</button><div class="panel"><p class="p">Reality: Healthy independence isn’t isolation. Boundaries + contribution beat performative detachment.</p></div></div>
+        <div class="row"><button>Myth: "Alpha‑beta‑sigma" is science</button><div class="panel"><p class="p">Reality: These are pop labels. Useful as metaphors, not diagnostics. Prioritize evidence‑based traits: conscientiousness, agreeableness, openness.</p></div></div>
+        <div class="row"><button>Myth: You must be born this way</button><div class="panel"><p class="p">Reality: Habits shape identity. Systems > slogans. You can be calm, focused, and kind — without any label.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© <span id="year"></span> Sigma — The Lone Path. Built with vanilla HTML/CSS/JS. <span class="pill">Press ⇧ + ? for shortcuts</span></p>
+  </footer>
+
+  <!-- Command Palette Modal -->
+  <dialog id="palette" style="border:none;border-radius:16px; padding:0; width:min(720px, 92vw); background:var(--card); color:var(--text)">
+    <div style="padding:14px 14px 0; display:flex; gap:10px; align-items:center">
+      <span class="pill">⌘K</span>
+      <input id="cmdInput" placeholder="Type a command: 'theme', 'shock', 'scroll traits', 'download'…" style="flex:1; padding:14px; border-radius:12px; border:1px solid color-mix(in srgb, var(--text) 12%, transparent); background:transparent; color:var(--text)"/>
+      <button class="btn" id="closePalette">✕</button>
+    </div>
+    <div id="cmdList" style="max-height:50vh; overflow:auto; padding:10px 14px 18px"></div>
+  </dialog>
+
+  <script>
+    // ===== UTIL =====
+    const $ = (sel, ctx=document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+
+    // ===== THEME TOGGLE =====
+    const root = document.documentElement;
+    const themeBtn = $('#themeBtn');
+    const savedTheme = localStorage.getItem('theme');
+    if(savedTheme) root.setAttribute('data-theme', savedTheme);
+    themeBtn.addEventListener('click', () => {
+      const t = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', t === 'dark' ? '' : 'light');
+      localStorage.setItem('theme', t);
+    });
+
+    // ===== NAV links active on scroll =====
+    const links = $$('.nav .link');
+    const observer = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{
+        const id = e.target.getAttribute('id');
+        const link = $(`.nav .link[href="#${id}"]`);
+        if(e.isIntersecting){
+          links.forEach(l=>l.classList.remove('active'));
+          link?.classList.add('active');
+        }
+      })
+    },{threshold:.4});
+    ['home','traits','data','timeline','quiz','faq'].forEach(id=>observer.observe(document.getElementById(id)));
+
+    // ===== MOBILE NAV =====
+    const mobileBtn = $('#mobileBtn');
+    const linksWrap = $('.links');
+    mobileBtn.addEventListener('click',()=>{
+      if(linksWrap.style.display==='flex'){linksWrap.style.display='none'} else {linksWrap.style.display='flex'}
+    });
+
+    // ===== TYPEWRITER =====
+    const typePhrases = [
+      'Quiet power beats loud promises.',
+      'Your circle shrinks. Your focus expands.',
+      'Build in silence. Announce with results.',
+      'Lone doesn’t mean alone — it means aligned.'
+    ];
+    let tp=0, ti=0, deleting=false;
+    const typeEl = $('#typewriter');
+    function type() {
+      const full = typePhrases[tp];
+      typeEl.textContent = deleting ? full.slice(0,ti--) : full.slice(0,ti++);
+      if(!deleting && ti===full.length+2){deleting=true; setTimeout(type, 900); return}
+      if(deleting && ti===0){deleting=false; tp=(tp+1)%typePhrases.length}
+      setTimeout(type, deleting?40:70);
+    }
+    type();
+
+    // ===== STARFIELD CANVAS =====
+    const starCanvas = document.getElementById('stars');
+    const ctx = starCanvas.getContext('2d');
+    let stars=[]; let w=starCanvas.width=innerWidth; let h=starCanvas.height=innerHeight;
+    function resetStars(){
+      stars = Array.from({length: 220}, ()=>({x:Math.random()*w,y:Math.random()*h,z:Math.random()*1.2+0.2}));
+    }
+    resetStars();
+    addEventListener('resize',()=>{w=starCanvas.width=innerWidth; h=starCanvas.height=innerHeight; resetStars()});
+    function drawStars(){
+      ctx.clearRect(0,0,w,h);
+      stars.forEach(s=>{
+        s.x-=s.z; if(s.x<0) {s.x=w; s.y=Math.random()*h}
+        const r = s.z*1.5; ctx.globalAlpha=0.8; ctx.beginPath(); ctx.arc(s.x,s.y,r,0,Math.PI*2); ctx.fillStyle='white'; ctx.fill();
+      });
+      requestAnimationFrame(drawStars);
+    }
+    drawStars();
+
+    // ===== TRAIT CARDS (dynamic build) =====
+    const traits = [
+      {title:'Self‑Directed', text:'Sets personal standards. Chooses mentors over crowds.'},
+      {title:'Calm Under Pressure', text:'Responds, doesn’t react. Low drama, high output.'},
+      {title:'Selective Social', text:'Few deep bonds > many shallow ties.'},
+      {title:'Mission‑First', text:'Says no often. Protects time like equity.'},
+      {title:'Low Signaling', text:'Less posting, more building. Signal through shipping.'},
+      {title:'Humility x Ambition', text:'Learns relentlessly. Brags rarely.'}
+    ];
+    const grid = $('#traitGrid');
+    traits.forEach(t=>{
+      const c=document.createElement('div'); c.className='card tilt';
+      c.innerHTML=`<div class="title">${t.title}</div><p class="muted">${t.text}</p><div class="shine"></div>`;
+      grid.appendChild(c);
+    });
+
+    // ===== 3D TILT =====
+    $$('.tilt').forEach(card=>{
+      card.addEventListener('mousemove', (e)=>{
+        const r = card.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        const rx = (y/r.height - .5) * -10; const ry = (x/r.width - .5) * 10;
+        card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      });
+      card.addEventListener('mouseleave', ()=> card.style.transform='rotateX(0) rotateY(0)');
+    });
+
+    // ===== STATS COUNTERS =====
+    const counters = $$('.stat .num');
+    const countObs = new IntersectionObserver(entries=>{
+      entries.forEach(en=>{
+        if(!en.isIntersecting) return;
+        const el=en.target; const target=+el.dataset.target; let val=0;
+        const inc = Math.max(1, Math.floor(target/120));
+        const tick = ()=>{val+=inc; if(val>target) val=target; el.textContent=val.toLocaleString(); if(val<target) requestAnimationFrame(tick)}
+        tick(); countObs.unobserve(el);
+      })
+    },{threshold:.6});
+    counters.forEach(c=>countObs.observe(c));
+
+    // ===== RADAR CHART (vanilla) =====
+    const rcv = document.getElementById('radar');
+    const rctx = rcv.getContext('2d');
+    const axes = ['Autonomy','Discipline','Introversion','Openness','Agreeableness','Drive'];
+    function drawRadar(values=[80,86,70,62,55,88]){
+      const W=rcv.width, H=rcv.height, cx=W/2, cy=H/2+10, R=Math.min(W,H)/2-40;
+      rctx.clearRect(0,0,W,H); rctx.save(); rctx.translate(cx,cy);
+      // grid
+      for(let i=1;i<=5;i++){
+        const r=R*i/5; rctx.beginPath();
+        for(let a=0;a<axes.length;a++){
+          const ang=(Math.PI*2/axes.length)*a - Math.PI/2;
+          const x=Math.cos(ang)*r, y=Math.sin(ang)*r; a===0?rctx.moveTo(x,y):rctx.lineTo(x,y);
+        }
+        rctx.closePath(); rctx.strokeStyle='rgba(255,255,255,.12)'; rctx.stroke();
+      }
+      // labels
+      rctx.fillStyle='currentColor'; rctx.font='14px JetBrains Mono';
+      axes.forEach((name,i)=>{
+        const ang=(Math.PI*2/axes.length)*i - Math.PI/2; const x=Math.cos(ang)*(R+16), y=Math.sin(ang)*(R+16);
+        rctx.textAlign = x>0? 'left' : x<0? 'right' : 'center';
+        rctx.fillText(name, x, y);
+      });
+      // polygon
+      rctx.beginPath();
+      values.forEach((v,i)=>{
+        const ang=(Math.PI*2/axes.length)*i - Math.PI/2; const r=R*(v/100);
+        const x=Math.cos(ang)*r, y=Math.sin(ang)*r; i? rctx.lineTo(x,y) : rctx.moveTo(x,y);
+      });
+      rctx.closePath(); rctx.fillStyle='rgba(124,58,237,.25)'; rctx.strokeStyle='rgba(6,182,212,.6)'; rctx.lineWidth=2; rctx.fill(); rctx.stroke();
+      rctx.restore();
+    }
+    drawRadar();
+
+    // ===== LIVE SENTIMENT BAR =====
+    const bar = $('#sentBar'); let v=0;
+    function animateBar(){ v = Math.max(10, Math.min(100, v + (Math.random()*20-10))); bar.style.width=v+'%'; requestAnimationFrame(animateBar) }
+    animateBar();
+    bar.parentElement.addEventListener('mousemove',()=>{v = 100});
+    $('#regenBtn').addEventListener('click',()=>{v = Math.random()*60+20; drawRadar(Array.from({length:6},()=>Math.random()*45+50).map(x=>Math.round(x)))});
+
+    // ===== QUIZ =====
+    const questions=[
+      {q:'At a crowded event, you…', opts:['Find a quiet corner with one close friend','Work the room, meet everyone']},
+      {q:'Your perfect weekend is…', opts:['Deep work + training + long walk','Packed schedule with friends']},
+      {q:'When making decisions…', opts:['Principles first, then feelings','Feelings first, then justify']},
+      {q:'Your social media style…', opts:['Post rarely, ship quietly','Post often, share everything']}
+    ];
+    let qi=0; const answers=[]; const quizBox=$('#quizBox'); const qBar=$('#qBar'); const res=$('#quizResult');
+    function renderQ(){
+      const {q,opts}=questions[qi]; quizBox.innerHTML='';
+      const qEl=document.createElement('div'); qEl.className='q'; qEl.textContent=q; quizBox.appendChild(qEl);
+      opts.forEach((o,idx)=>{
+        const label=document.createElement('label'); label.className='opt';
+        label.innerHTML=`<input type="radio" name="q${qi}" value="${idx}"/> ${o}`;
+        quizBox.appendChild(label);
+      });
+      qBar.style.width = ((qi)/questions.length*100)+'%'; res.textContent='';
+    }
+    renderQ();
+    function next(){
+      const checked = quizBox.querySelector('input:checked'); if(!checked){alert('Choose an option first.'); return}
+      answers[qi]=+checked.value; qi++;
+      if(qi<questions.length){ renderQ(); } else { qBar.style.width='100%';
+        const score = answers.filter(v=>v===0).length; // leaning to sigma‑like answers
+        let msg = score>=3? 'Your mode leans: Builder/Independent' : score===2? 'Balanced: Social x Solo' : 'Your mode leans: Connector/Extrovert';
+        res.textContent = msg + ' (toy result)';
+      }
+    }
+    $('#nextQ').addEventListener('click', next);
+    $('#prevQ').addEventListener('click', ()=>{ if(qi>0){ qi--; renderQ(); } });
+
+    // ===== ACCORDION =====
+    $$('#acc .row').forEach(r=>{
+      const btn = r.querySelector('button'); const panel=r.querySelector('.panel');
+      btn.addEventListener('click',()=>{
+        const open = panel.style.maxHeight && panel.style.maxHeight!=='0px';
+        panel.style.maxHeight = open? '0px' : panel.scrollHeight+'px';
+      })
+    });
+
+    // ===== SURPRISE / SHOCK =====
+    const surpriseBtn = $('#surpriseBtn');
+    surpriseBtn.addEventListener('click', ()=> shock());
+    function shock(){
+      // screen flash + confetti + text swap
+      const flash = document.createElement('div');
+      flash.style.cssText='position:fixed;inset:0;background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.8), transparent 60%);mix-blend-mode:overlay;pointer-events:none;animation:fade .8s ease forwards;z-index:99';
+      document.body.appendChild(flash);
+      const style=document.createElement('style'); style.textContent='@keyframes fade{to{opacity:0}}'; document.head.appendChild(style);
+      // Glitch animation
+      const h = document.querySelector('.glitch');
+      h.style.animation='glitchy .8s steps(10)'; setTimeout(()=>{h.style.animation='none'}, 900);
+      // Confetti (simple)
+      for(let i=0;i<120;i++){
+        const s=document.createElement('span'); s.className='conf';
+        s.style.cssText=`position:fixed;top:-10px;left:${Math.random()*100}vw;width:6px;height:10px;background:hsl(${Math.random()*360} 80% 60%);transform:rotate(${Math.random()*360}deg);z-index:100;`;
+        document.body.appendChild(s);
+        const t=1.5+Math.random()*1.5; s.animate([{transform:`translateY(0) rotate(0)`},{transform:`translateY(110vh) rotate(${720*Math.random()}deg)`}],{duration:t*1000, easing:'cubic-bezier(.2,.7,.3,1)', fill:'forwards'}).onfinish=()=>s.remove();
+      }
+    }
+
+    // ===== COMMAND PALETTE =====
+    const palette = $('#palette'); const cmdBtn=$('#cmdBtn'); const cmdInput=$('#cmdInput'); const cmdList=$('#cmdList'); const closePalette=$('#closePalette');
+    const commands=[
+      {name:'Scroll: Traits', run:()=>document.getElementById('traits').scrollIntoView({behavior:'smooth'})},
+      {name:'Scroll: Data', run:()=>document.getElementById('data').scrollIntoView({behavior:'smooth'})},
+      {name:'Toggle Theme', run:()=>themeBtn.click()},
+      {name:'Shock Mode', run:()=>shock()},
+      {name:'Download: This page as HTML', run:()=>downloadHTML()},
+    ];
+    function openPalette(){ palette.showModal(); cmdInput.value=''; renderCmd(''); cmdInput.focus() }
+    function closePal(){ palette.close() }
+    function renderCmd(q){
+      const list = commands.filter(c=>c.name.toLowerCase().includes(q.toLowerCase()))
+      .map(c=>`<div class="opt" data-name="${c.name}">${c.name}</div>`).join('');
+      cmdList.innerHTML=list||'<p class="muted">No results</p>';
+      $$('#cmdList .opt').forEach(el=>el.addEventListener('click',()=>{
+        const cmd=commands.find(c=>c.name===el.dataset.name); cmd?.run(); closePal();
+      }))
+    }
+    cmdBtn.addEventListener('click', openPalette);
+    closePalette.addEventListener('click', closePal);
+    cmdInput.addEventListener('input', e=>renderCmd(e.target.value));
+    addEventListener('keydown', e=>{
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); openPalette(); }
+      if(e.shiftKey && e.key==='?'){ openPalette() }
+      if(e.key==='Escape' && palette.open) closePal();
+    });
+
+    // ===== DOWNLOAD PAGE =====
+    function downloadHTML(){
+      const blob = new Blob([document.documentElement.outerHTML], {type:'text/html'});
+      const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='sigma-home.html'; a.click(); URL.revokeObjectURL(a.href);
+    }
+
+    // ===== YEAR =====
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ===== KONAMI EGG =====
+    const keys=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"]; let log=[];
+    addEventListener('keydown', e=>{ log.push(e.key); log.splice(-keys.length-1, log.length-keys.length); if(keys.every((k,i)=>log[i]===k)) shock() });
+  </script>
+</body>
+</html>
